@@ -3962,9 +3962,20 @@ async function dlInline(html,base){
   for(const u of urls){const d=await dlData(base+u.replace(/^\.\//,''));if(d)html=html.split(u).join(d)}
   return html;
 }
-function dlSave(name,html){
+let DL7NS;
+async function dlNs(){if(DL7NS!==undefined)return DL7NS;try{DL7NS=(window.claude&&typeof claude.use==='function')?await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]):null}catch(e){DL7NS=null}return DL7NS}
+async function dlSave(name,html){
+  const ns=await dlNs();
+  if(ns){
+    try{await ns.save({filename:name,data:new Blob([html],{type:'text/html'})});return true}
+    catch(e){const c=e&&e.code;
+      if(c==='declined'){toast('Download cancelled.');return false}
+      if(c==='rate_limited'){toast('Another download is waiting for your answer. Try again in a moment.');return false}
+      if(c==='host_unavailable'){toast('This app can’t save files. Open the kit in a browser on a computer to download.');return false}
+    }
+  }
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
 }
 function dlBusy(b,on,t){if(!b)return;if(on){b.dataset.t=b.innerHTML;b.disabled=true;b.innerHTML=`<span class="dl-spin"></span>${t||'Preparing'}`}else{b.disabled=false;b.innerHTML=b.dataset.t}}
 async function dlLive(){
@@ -3989,7 +4000,7 @@ S.forEach(function(s,i){setTimeout(function(){try{
 }catch(e){}},2400+i*500)})}
 addEventListener('load',run);})();<\/script>`;
     h=h.replace('<head>','<head>'+boot);
-    dlSave(`ORA-${m.id}.html`,h);toast(`${m.n} downloaded as one HTML file.`);
+    if(await dlSave(`ORA-${m.id}.html`,h))toast(`${m.n} saved to your Downloads.`);
   }catch(e){toast('Could not pack this file. Try again.')}
   dlBusy(btn,false);
 }
@@ -4005,30 +4016,30 @@ function dlCompHtml(c){
 }
 async function dlComp(id,btn){
   const c=COMPS.find(x=>x.id===id);dlBusy(btn,true);
-  try{const h=await dlInline(dlDoc(c.t,dlCompHtml(c)),'');dlSave(`ORA-component-${c.id}.html`,h);toast(`${c.t} downloaded.`)}catch(e){toast('Could not pack this file. Try again.')}
+  try{const h=await dlInline(dlDoc(c.t,dlCompHtml(c)),'');if(await dlSave(`ORA-component-${c.id}.html`,h))toast(`${c.t} saved to your Downloads.`)}catch(e){toast('Could not pack this file. Try again.')}
   dlBusy(btn,false);
 }
 async function dlAllComps(btn){
   dlBusy(btn,true);
   try{const body=`<h1 class="t-display">ORA components</h1><p class="muted mt2">Every component in the ORA design system, with all its variants.</p>`+COMPS.map(c=>`<div style="margin-top:56px">${dlCompHtml(c)}</div>`).join('');
-    dlSave('ORA-components-all.html',await dlInline(dlDoc('All components',body),''));toast('All components downloaded.')}catch(e){toast('Could not pack this file. Try again.')}
+    if(await dlSave('ORA-components-all.html',await dlInline(dlDoc('All components',body),'')))toast('All components saved to your Downloads.')}catch(e){toast('Could not pack this file. Try again.')}
   dlBusy(btn,false);
 }
 async function dlPage(id,btn){
   const n=KIT_NAV.find(x=>x.id===id);dlBusy(btn,true);
-  try{let body=PAGES[id]();dlSave(`ORA-${id}.html`,await dlInline(dlDoc(n?n.t:id,body),''));toast(`${n?n.t:id} downloaded.`)}catch(e){toast('Could not pack this file. Try again.')}
+  try{let body=PAGES[id]();if(await dlSave(`ORA-${id}.html`,await dlInline(dlDoc(n?n.t:id,body),'')))toast(`${n?n.t:id} saved to your Downloads.`)}catch(e){toast('Could not pack this file. Try again.')}
   dlBusy(btn,false);
 }
 async function dlAppComp(i,btn){
   const c=APPCOMP[i];dlBusy(btn,true);
   try{const body=`<h1 class="t-display">${c.n}</h1><p class="muted mt2" style="max-width:62ch">${c.d}</p><p class="mt2"><span class="badge plain">${c.w}</span></p><div class="card mt6" style="padding:28px;display:grid;place-items:center;background:#111"><img src="${c.file}" alt="${c.n}" style="width:${Math.min(c.iw,393)}px;max-width:100%;border-radius:12px"></div>`;
-    dlSave(`ORA-app-${c.id}.html`,await dlInline(dlDoc(c.n,body),''));toast(`${c.n} downloaded.`)}catch(e){toast('Could not pack this file. Try again.')}
+    if(await dlSave(`ORA-app-${c.id}.html`,await dlInline(dlDoc(c.n,body),'')))toast(`${c.n} saved to your Downloads.`)}catch(e){toast('Could not pack this file. Try again.')}
   dlBusy(btn,false);
 }
 PAGES.downloads=()=>{
   const card=(i,t,d,act,tag)=>`<div class="dlc"><span class="dlc-i">${ic(i)}</span><div class="dlc-t"><b>${t}</b><span>${d}</span></div>${tag?`<span class="badge plain">${tag}</span>`:''}<button class="btn sm" type="button" onclick="${act}">${ic('download','sm')}HTML</button></div>`;
   const pages=KIT_NAV.filter(n=>n.id&&!DL_SKIP.includes(n.id)&&!COMPS.find(c=>c.id===n.id)&&PAGES[n.id]);
-  return `${kitHead('Downloads','Download any part of ORA as one HTML file that opens offline in any browser. Every image, font, icon and video is packed inside the file. App modules open on that module and every button works.')}
+  return `${kitHead('Downloads','Download any part of ORA as one HTML file that opens offline in any browser. Claude asks you to confirm each download, then the file lands in your Downloads folder. Every image, font, icon and video is packed inside the file. App modules open on that module and every button works.')}
   <h2 class="t-h2 mt4">App modules</h2><p class="muted t-sm mt2">From Live app · final. Each file opens straight on its module.</p>
   <div class="dl-list mt4">${DL_MODS.map(m=>card(m.i,m.n,m.d,`dlModule('${m.id}',this)`)).join('')}</div>
   <div class="row between mt8" style="align-items:flex-end"><div><h2 class="t-h2">Design system components</h2><p class="muted t-sm mt2">Each file has every variant of the component, styled with the kit tokens.</p></div><button class="btn secondary sm" type="button" onclick="dlAllComps(this)">${ic('download','sm')}All components in one file</button></div>
