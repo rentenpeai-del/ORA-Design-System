@@ -4097,6 +4097,84 @@ document.head.appendChild(st);
 {const pi=KIT_NAV.findIndex(n=>n.id==='downloads');KIT_NAV.splice(pi+1,0,{h:'Products'},{id:'tenant-ora',t:'Tenant ORA',i:'person'},{id:'broker-dashboard',t:'Broker dashboard',i:'handshake'});NAV.length=0;NAV.push(...KIT_NAV,...PRODUCT_NAV);}
 })();
 
+/* ================= v2.5: cover as a bento grid ================= */
+(function(){
+const sc=id=>(SCREENS.find(x=>x.id===id)||{}).file||'';
+const iconsN=((KIT_NAV.find(n=>n.id==='icons')||{}).t||'').replace(/[^0-9,]/g,'')||'3,949';
+const arrow=`<span class="bt-go">${ic('arrow_forward','sm')}</span>`;
+PAGES.cover=()=>`<section class="bento">
+ <div class="bt bt-hero"><img class="bt-logo" src="${LOGO_METAL}" alt="ORA, Owners Rental Asset">
+  <div><h1>ORA Design Kit</h1><p>Web dashboard, iOS and Android, in one system.<br>Version 2.5 · January 2027 · by RentenPe</p>
+  <div class="bt-cta"><a class="btn gold" href="#getting-started">Get started</a><a class="btn secondary bt-ghost" href="#examples">See app screens</a></div></div></div>
+ <a class="bt bt-live" href="#live-app"><div class="bt-lbl"><span>Live app · final</span>${arrow}</div><p>The real ORA app, running inside a phone. Every button works.</p><div class="bt-phone"><img src="${sc('live-home')}" alt="ORA app home screen"></div></a>
+ <div class="bt bt-stats"><div class="bt-lbl" style="grid-column:1/-1;align-self:start"><span>In this kit</span></div><div><b>${COMPS.length}</b><span>components</span></div><div><b>${SCREENS.length}</b><span>app screens</span></div><div><b>${iconsN}</b><span>icons</span></div><div><b>2</b><span>themes</span></div></div>
+ <a class="bt bt-col" href="#colors"><div class="bt-lbl"><span>Colours</span>${arrow}</div><div class="bt-sw">${[['#060606','Ink'],['#FFFCF5','Cream'],['#00805F','Emerald'],['#D7B35E','Gold']].map(([c,n])=>`<i style="--c:${c}"><em>${n}</em></i>`).join('')}</div></a>
+ <a class="bt bt-type" href="#text-styles"><div class="bt-lbl"><span>Type</span>${arrow}</div><div class="bt-aa"><b>Aa</b><span>Aa</span></div><p>Denton Test for headings. Poppins for everything else.</p></a>
+ <a class="bt bt-shot" href="#examples"><div class="bt-lbl"><span>Rewards</span>${arrow}</div><div class="bt-crop"><img src="${sc('live-rewards')}" alt="Rewards screen"></div></a>
+ <a class="bt bt-shot" href="#examples"><div class="bt-lbl"><span>Find a Tenant</span>${arrow}</div><div class="bt-crop"><img src="${sc('live-search-live')}" alt="Find a Tenant, RM searching"></div></a>
+ <a class="bt bt-shot" href="#festive"><div class="bt-lbl"><span>Festive themes</span>${arrow}</div><div class="bt-crop"><img src="${sc('live-home-newyear')}" alt="Home with the New Year theme"></div></a>
+ <a class="bt bt-web" href="#overview"><div class="bt-lbl"><span>Web dashboard</span>${arrow}</div><p>The full landlord dashboard, built from these components.</p>
+  <div class="bt-dash"><div class="d-side"><i></i><i></i><i></i><i></i><i></i></div><div class="d-main"><div class="d-row"><b></b><b></b><b></b></div><div class="d-chart"><s style="--h:40%"></s><s style="--h:65%"></s><s style="--h:50%"></s><s style="--h:80%"></s><s style="--h:60%"></s><s style="--h:90%"></s><s style="--h:70%"></s></div></div></div></a>
+ <div class="bt bt-prod"><div class="bt-lbl"><span>Products</span></div>
+  <a href="#tenant-ora">${ic('person','sm')}<span><b>Tenant ORA</b><em>Web and mobile</em></span>${arrow}</a>
+  <a href="#broker-dashboard">${ic('handshake','sm')}<span><b>Broker dashboard</b><em>Web and mobile</em></span>${arrow}</a>
+  <a href="#app-components">${ic('widgets','sm')}<span><b>App components</b><em>From the live app</em></span>${arrow}</a></div>
+ <a class="bt bt-dl" href="#downloads"><div class="bt-lbl"><span>Downloads</span>${arrow}</div><span class="bt-dli">${ic('download')}</span><p>HTML for every module, component and page. Logos and app icons too.</p></a>
+</section>`;
+const st=document.createElement('style');st.textContent=`
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(200px,auto);gap:14px;grid-auto-flow:dense}
+.bt{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;overflow:hidden;border-radius:24px;padding:24px;background:var(--color-surface,#fff);border:1px solid color-mix(in oklab,currentColor 9%,transparent);color:inherit;text-decoration:none;transition:border-color .25s,transform .25s}
+a.bt:hover{border-color:color-mix(in oklab,currentColor 22%,transparent)}
+a.bt:hover .bt-go{transform:translateX(3px);opacity:1}
+.bt p{margin:0;font-size:13px;line-height:1.55;opacity:.65;max-width:34ch}
+.bt-lbl{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.bt-go{display:inline-flex;opacity:.55;transition:transform .25s,opacity .25s}
+.bt-hero,.bt-live{background:radial-gradient(70% 80% at 100% 120%,color-mix(in oklab,var(--brand-seed) 38%,transparent),transparent 65%),var(--ink-950);color:var(--cream-50);border-color:rgba(255,252,245,.08)}
+.bt-hero{grid-column:span 8;grid-row:span 2;padding:44px;justify-content:space-between;height:480px}
+.bt-logo{height:92px;width:auto;align-self:flex-start}
+.bt-hero h1{font:600 clamp(2.4rem,1.4rem + 2.4vw,3.6rem)/1.02 var(--font-display);letter-spacing:-.02em;margin:0 0 12px}
+.bt-hero p{font-size:15px;opacity:.6;max-width:none}
+.bt-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.bt-hero .btn.bt-ghost{--b-fg:var(--cream-50);--b-bd:rgba(255,252,245,.3)}
+.bt-live{grid-column:span 4;grid-row:span 2;padding-bottom:0;height:480px}
+.bt-phone{margin:14px auto 0;width:72%;max-width:250px;flex:1;min-height:0;border-radius:34px 34px 0 0;padding:8px 8px 0;background:linear-gradient(145deg,#4b4c50,#1d1e20 45%,#2c2d30);overflow:hidden}
+.bt-phone img{display:block;width:100%;border-radius:27px 27px 0 0}
+.bt-stats{grid-column:span 6;display:grid;grid-template-columns:repeat(4,1fr);align-content:space-between;align-items:end;gap:10px;padding:26px 28px}
+.bt-stats div{display:flex;flex-direction:column;gap:2px}
+.bt-stats b{font:600 clamp(1.6rem,1rem + 1.4vw,2.3rem)/1 var(--font-display);letter-spacing:-.01em}
+.bt-stats span{font-size:12px;opacity:.6}
+.bt-col{grid-column:span 6}
+.bt-sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;min-height:70px}
+.bt-sw i{position:relative;border-radius:14px;background:var(--c);border:1px solid color-mix(in oklab,currentColor 10%,transparent)}
+.bt-sw em{position:absolute;left:10px;bottom:8px;font-style:normal;font-size:11px;color:#fff;mix-blend-mode:difference}
+.bt-type{grid-column:span 3;grid-row:span 2;height:440px}
+.bt-aa{display:flex;align-items:baseline;gap:14px;flex:1;align-items:center}
+.bt-aa b{font:600 64px/1 var(--font-display)}.bt-aa span{font:500 44px/1 var(--font-body);opacity:.45}
+.bt-shot{grid-column:span 3;grid-row:span 2;height:440px;padding-bottom:0;background:var(--cream-100)}
+[data-theme="dark"] .bt-shot{background:var(--ink-850)}
+.bt-crop{flex:1;min-height:0;margin:6px -4px 0;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.bt-crop img{display:block;width:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+a.bt-shot:hover .bt-crop img{transform:translateY(-14px)}
+.bt-web{grid-column:span 6}
+.bt-dash{display:flex;gap:8px;height:120px;margin-top:6px;padding:10px;border-radius:14px;background:color-mix(in oklab,currentColor 5%,transparent)}
+.d-side{width:22%;display:flex;flex-direction:column;gap:7px;padding:6px;border-radius:9px;background:var(--ink-950)}
+.d-side i{height:6px;border-radius:3px;background:rgba(255,252,245,.18)}.d-side i:first-child{background:var(--gold-500);width:60%}
+.d-main{flex:1;display:flex;flex-direction:column;gap:8px}.d-row{display:flex;gap:8px}.d-row b{flex:1;height:26px;border-radius:8px;background:color-mix(in oklab,currentColor 9%,transparent)}
+.d-chart{flex:1;display:flex;align-items:flex-end;gap:6px;padding:6px 8px;border-radius:8px;background:color-mix(in oklab,currentColor 5%,transparent)}
+.d-chart s{flex:1;height:var(--h);border-radius:4px 4px 2px 2px;background:var(--emerald-400);opacity:.7}
+.bt-prod{grid-column:span 3;gap:4px}
+.bt-prod a{display:flex;align-items:center;gap:12px;padding:10px 0;color:inherit;text-decoration:none;border-top:1px solid color-mix(in oklab,currentColor 8%,transparent)}
+.bt-prod a:first-of-type{border-top:0;margin-top:4px}
+.bt-prod a>span:nth-child(2){flex:1;display:flex;flex-direction:column}.bt-prod b{font-size:14px;font-weight:500}.bt-prod em{font-style:normal;font-size:12px;opacity:.55}
+.bt-prod a:hover .bt-go{transform:translateX(3px);opacity:1}
+.bt-dl{grid-column:span 3;background:var(--gold-50);color:var(--ink-900)}
+[data-theme="dark"] .bt-dl{background:color-mix(in oklab,var(--gold-500) 14%,var(--ink-900));color:var(--cream-50)}
+.bt-dli{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--gold-500);color:var(--ink-950);margin-top:auto}
+@media (max-width:1200px){.bt-hero{grid-column:span 12;grid-row:auto;height:auto;min-height:380px}.bt-live{height:440px}.bt-live{grid-column:span 6}.bt-stats,.bt-col{grid-column:span 6}.bt-type,.bt-shot{grid-column:span 6}.bt-web{grid-column:span 12}.bt-prod,.bt-dl{grid-column:span 6}}
+@media (max-width:700px){.bento>.bt{grid-column:span 12}.bt-hero{padding:28px}.bt-stats{grid-template-columns:repeat(2,1fr)}}`;
+document.head.appendChild(st);
+})();
+
 try{const t=localStorage.getItem('ora.theme');if(t)document.documentElement.setAttribute('data-theme',JSON.parse(t))}catch(e){}
 parseTokens();applyTokens();shell();render();
 </script>
